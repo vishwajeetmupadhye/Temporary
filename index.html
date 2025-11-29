@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbital Systems | R&D</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg-color: #0a0a0a;       /* Very dark grey/black */
+            --text-main: #f0f0f0;      /* Soft white */
+            --text-muted: #888888;     /* Grey for secondary text */
+            --border: #333333;         /* Subtle borders */
+            --spacing: 2rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* --- CANVAS BACKGROUND --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Pushes canvas behind content */
+            pointer-events: none; /* Ensures clicks go through to the content */
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: var(--text-muted);
+        }
+
+        /* --- LAYOUT UTILITIES --- */
+        .main-content-wrapper {
+            position: relative;
+            z-index: 1; /* Ensures content sits on top of canvas */
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 var(--spacing);
+        }
+
+        section {
+            padding: 4rem 0;
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* Removed border for cleaner look against animation */
+            /* border-bottom: 1px solid var(--border); */
+        }
+
+        .logo {
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            font-size: 1.1rem;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        nav a {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        nav a:hover {
+            color: var(--text-main);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem); /* Responsive font size */
+            font-weight: 300;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+            /* Slight text shadow to separate from background particles */
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            font-weight: 300;
+        }
+
+        /* --- GRID SECTION --- */
+        .grid-section h2 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            transition: opacity 0.3s ease;
+            /* Slight background tint to improve readability over particles */
+            background: linear-gradient(to bottom, rgba(10,10,10,0) 0%, rgba(10,10,10,0.8) 100%);
+        }
+
+        .card:hover {
+            opacity: 0.8;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: 4rem;
+            padding: 4rem 0;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- MOBILE TWEAKS --- */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            nav ul {
+                padding-left: 0;
+                gap: 1.5rem;
+            }
+            footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="main-content-wrapper">
+        <div class="container">
+            <header>
+                <div class="logo">ORBITAL SYSTEMS</div>
+                <nav>
+                    <ul>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#research">Research</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <section class="hero">
+                <h1>Engineering the next generation of propulsion and autonomy.</h1>
+                <p class="subtitle">We are an advanced R&D collective bridging the gap between theoretical physics and aerospace application.</p>
+            </section>
+
+            <section id="research" class="grid-section">
+                <h2>Core Focus Areas</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3>Propulsion</h3>
+                        <p>High-efficiency ion thrusters and experimental solid-state propulsion systems for deep space transit.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Autonomy</h3>
+                        <p>Self-correcting navigational AI designed for high-latency environments.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Materials</h3>
+                        <p>Development of hyper-lightweight composites capable of withstanding extreme thermal variance.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="about" style="padding-bottom: 6rem;">
+                <div style="max-width: 600px;">
+                    <h2 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 1.5rem;">The Mission</h2>
+                    <p style="font-size: 1.1rem;">
+                        Orbital Systems operates in the background. We partner with government agencies and private aerospace manufacturers to solve the "impossible" bottlenecks of spaceflight. Our labs focus on the hardware and software that will define the next century of exploration.
+                    </p>
+                </div>
+            </section>
+
+            <footer id="contact">
+                <div>&copy; 2025 Orbital Systems R&D.</div>
+                <div><a href="mailto:hello@orbitalsystems.com">hello@orbitalsystems.com</a></div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        // Settings for subtlety
+        const particleCount = 80; // Number of atoms
+        const particleSizeBase = 1.5; // Base size of atom
+        const particleSpeed = 0.2; // How fast they drift (lower is slower)
+        const particleColor = 'rgba(255, 255, 255, 0.15)'; // Very transparent white
+
+        // Set canvas size to window size
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        // Particle Class
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                // Random velocity direction
+                this.dx = (Math.random() - 0.5) * particleSpeed;
+                this.dy = (Math.random() - 0.5) * particleSpeed;
+                // Slight variation in size
+                this.size = Math.random() * particleSizeBase + 0.5;
+            }
+
+            update() {
+                // Move particle
+                this.x += this.dx;
+                this.y += this.dy;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > width) this.dx = -this.dx;
+                if (this.y < 0 || this.y > height) this.dy = -this.dy;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = particleColor;
+                ctx.fill();
+            }
+        }
+
+        // Initialize particles
+        function init() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        // Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            
+            // Optional: Draw very subtle connections between nearby particles
+            drawConnections();
+
+            requestAnimationFrame(animate);
+        }
+
+        // Draws lines between particles close to each other (optional, can remove for simpler look)
+        function drawConnections() {
+             const maxDistance = 100; // Max distance to connect
+             ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)'; // Very faint lines
+             ctx.lineWidth = 0.5;
+
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < maxDistance) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Event listeners
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            // Re-init particles on resize so they don't get stuck outside view
+            init(); 
+        });
+
+        // Start up
+        resizeCanvas();
+        init();
+        animate();
+    </script>
+</body>
+</html>
